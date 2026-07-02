@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420">
+  <style>
+    .box{fill:#0f1720;stroke:#2c303d;stroke-width:1.5;border-radius:8px}
+    .title{font:600 14px/1.2 'Segoe UI',system-ui,Arial;color:#f0b445}
+    .label{font:400 12px/1.2 'Segoe UI',system-ui,Arial;color:#e8e9f0}
+    .arrow{stroke:#6b7185;stroke-width:2;fill:none;marker-end:url(#m)}
+  </style>
+  <defs>
+    <marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6b7185" />
+    </marker>
+  </defs>
+
+  <!-- UI -->
+  <rect x="20" y="24" width="220" height="110" rx="10" class="box" fill="#15171f"/>
+  <text x="30" y="48" class="title">Browser UI</text>
+  <text x="30" y="70" class="label">React app (src/Rag.jsx)</text>
+  <text x="30" y="88" class="label">Composer, thread, sources pane</text>
+
+  <!-- Retrieval -->
+  <rect x="310" y="24" width="240" height="110" rx="10" class="box" fill="#15171f"/>
+  <text x="320" y="48" class="title">Local Retrieval</text>
+  <text x="320" y="70" class="label">Keyword matching + caption boost</text>
+  <text x="320" y="88" class="label">Returns ranked chunks (CORPUS)</text>
+
+  <!-- Prompt builder -->
+  <rect x="610" y="24" width="260" height="110" rx="10" class="box" fill="#15171f"/>
+  <text x="620" y="48" class="title">Prompt Builder</text>
+  <text x="620" y="70" class="label">Formats numbered CONTEXT</text>
+  <text x="620" y="88" class="label">Applies rules for grounding & citations</text>
+
+  <!-- Model -->
+  <rect x="310" y="170" width="240" height="110" rx="10" class="box" fill="#15171f"/>
+  <text x="320" y="194" class="title">Model API (optional)</text>
+  <text x="320" y="216" class="label">Claude / OpenAI / other</text>
+  <text x="320" y="234" class="label">Receives prompt, returns text</text>
+
+  <!-- Sources store -->
+  <rect x="610" y="170" width="260" height="110" rx="10" class="box" fill="#15171f"/>
+  <text x="620" y="194" class="title">Sources Pane</text>
+  <text x="620" y="216" class="label">Shows retrieved chunks with matches</text>
+  <text x="620" y="234" class="label">Clickable citations jump to chunk</text>
+
+  <!-- arrows -->
+  <path class="arrow" d="M 240 80 L 310 80"/>
+  <path class="arrow" d="M 550 80 L 610 80"/>
+  <path class="arrow" d="M 430 134 L 430 170"/>
+  <path class="arrow" d="M 430 280 L 430 300 L 610 300"/>
+
+  <!-- small notes -->
+  <text x="240" y="100" class="label">retrieve()</text>
+  <text x="470" y="100" class="label">build prompt</text>
+  <text x="470" y="150" class="label">optional model call</text>
+
+  <!-- legend -->
+  <rect x="20" y="320" width="840" height="80" rx="6" fill="#0b0c10" stroke="#222531"/>
+  <text x="40" y="344" class="title">Diagram legend</text>
+  <text x="40" y="366" class="label">1) UI sends query → 2) Local retrieval finds top chunks → 3) Prompt builder formats numbered CONTEXT → 4) (optional) send to model → 5) Model reply rendered with bracketed citations; sources pane shows chunks</text>
+</svg>

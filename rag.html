@@ -1,0 +1,395 @@
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root{
+    --bg:#12131a; --panel:#191b25; --card:#21242f; --card-2:#262a37;
+    --border:#2c303d; --border-soft:#232734;
+    --text:#e8e9f0; --muted:#9297a8; --faint:#6b7185;
+    --amber:#f0b445; --amber-soft:rgba(240,180,69,.14); --amber-line:rgba(240,180,69,.45);
+    --teal:#57b6a6; --danger:#e06b6b;
+    --ui:'Space Grotesk',system-ui,sans-serif;
+    --read:'Newsreader',Georgia,serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--bg);color:var(--text);font-family:var(--ui);
+    font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;
+  }
+  #app{display:grid;grid-template-columns:248px 1fr 340px;height:100vh;min-height:0}
+
+  /* ---------- rails ---------- */
+  .rail{background:var(--panel);min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  .rail.left{border-right:1px solid var(--border-soft)}
+  .rail.right{border-left:1px solid var(--border-soft)}
+  .rail-head{padding:18px 18px 12px;flex:0 0 auto}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-.02em;font-size:15.5px}
+  .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px var(--amber-soft)}
+  .brand small{font-family:var(--mono);font-weight:500;color:var(--faint);font-size:10.5px;letter-spacing:.06em}
+  .eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:0 0 10px}
+
+  .rail-scroll{overflow-y:auto;padding:4px 12px 18px;flex:1 1 auto}
+  .rail-scroll::-webkit-scrollbar,.chat-scroll::-webkit-scrollbar{width:9px}
+  .rail-scroll::-webkit-scrollbar-thumb,.chat-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:9px;border:3px solid var(--panel)}
+
+  .doc{margin-bottom:14px}
+  .doc-name{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11.5px;color:var(--muted);margin:0 0 6px;padding:0 4px}
+  .doc-name .ext{color:var(--faint)}
+  .chunk{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;color:var(--muted);
+    font-size:12.5px;cursor:default;border:1px solid transparent;transition:background .15s,border-color .15s}
+  .chunk:hover{background:var(--card);border-color:var(--border-soft);color:var(--text)}
+  .tag{font-family:var(--mono);font-size:9px;letter-spacing:.05em;text-transform:uppercase;padding:2px 6px;border-radius:5px;flex:0 0 auto}
+  .tag.text{color:#a6b0c6;background:#2a2f3d}
+  .tag.table{color:var(--teal);background:rgba(87,182,166,.13)}
+  .tag.figure{color:var(--amber);background:var(--amber-soft)}
+  .chunk .ttl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* ---------- chat ---------- */
+  .chat{display:flex;flex-direction:column;min-width:0;min-height:0}
+  .chat-top{flex:0 0 auto;padding:16px 26px;border-bottom:1px solid var(--border-soft);display:flex;justify-content:space-between;align-items:center}
+  .chat-top h1{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em}
+  .chat-top .sub{font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.05em;margin-top:2px}
+  .pipe{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10px;color:var(--faint);text-transform:uppercase;letter-spacing:.1em}
+  .pipe b{color:var(--teal);font-weight:500}
+  .pipe .arw{color:var(--border)}
+
+  .chat-scroll{flex:1 1 auto;overflow-y:auto;padding:26px 26px 8px}
+  .thread{max-width:720px;margin:0 auto}
+
+  .empty{max-width:560px;margin:6vh auto 0;text-align:left}
+  .empty h2{font-family:var(--read);font-weight:500;font-size:30px;line-height:1.2;letter-spacing:-.01em;margin:0 0 12px}
+  .empty h2 em{font-style:italic;color:var(--amber)}
+  .empty p{color:var(--muted);margin:0 0 26px;max-width:46ch}
+  .chips{display:flex;flex-wrap:wrap;gap:9px}
+  .chip{font-family:var(--ui);font-size:13px;color:var(--text);background:var(--card);border:1px solid var(--border);
+    padding:9px 13px;border-radius:10px;cursor:pointer;transition:border-color .15s,background .15s;text-align:left}
+  .chip:hover{border-color:var(--amber-line);background:var(--card-2)}
+
+  .msg{margin-bottom:22px}
+  .who{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:7px;display:flex;align-items:center;gap:8px}
+  .who .k{width:5px;height:5px;border-radius:50%}
+  .msg.user .k{background:var(--teal)} .msg.bot .k{background:var(--amber)}
+  .bubble{font-family:var(--read);font-size:16.5px;line-height:1.62;color:#eceef4}
+  .msg.user .bubble{color:var(--text)}
+  .bubble p{margin:0 0 12px} .bubble p:last-child{margin:0}
+  .bubble ul{margin:0 0 12px;padding-left:20px} .bubble li{margin:0 0 5px}
+  .bubble strong{font-weight:600;color:#fff}
+
+  /* citation pill */
+  .cite{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--amber);
+    background:var(--amber-soft);border:1px solid transparent;border-radius:5px;padding:1px 5px;
+    margin:0 1px;cursor:pointer;vertical-align:.06em;transition:background .12s,border-color .12s,box-shadow .12s}
+  .cite:hover,.cite.active{border-color:var(--amber-line);box-shadow:0 0 0 3px var(--amber-soft)}
+
+  .thinking{display:inline-flex;gap:5px;align-items:center;color:var(--muted);font-family:var(--mono);font-size:12px}
+  .thinking .d{width:5px;height:5px;border-radius:50%;background:var(--amber);animation:bl 1.1s infinite ease-in-out}
+  .thinking .d:nth-child(2){animation-delay:.18s}.thinking .d:nth-child(3){animation-delay:.36s}
+  @keyframes bl{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+
+  .err{color:var(--danger);font-family:var(--mono);font-size:12.5px;background:rgba(224,107,107,.08);border:1px solid rgba(224,107,107,.3);padding:10px 12px;border-radius:9px}
+  .err button{margin-left:8px;color:var(--danger);background:none;border:1px solid rgba(224,107,107,.4);border-radius:6px;padding:2px 8px;cursor:pointer;font-family:var(--mono);font-size:11px}
+
+  /* composer */
+  .composer{flex:0 0 auto;padding:14px 26px 20px;border-top:1px solid var(--border-soft)}
+  .composer-in{max-width:720px;margin:0 auto;display:flex;gap:10px;align-items:flex-end;
+    background:var(--card);border:1px solid var(--border);border-radius:14px;padding:8px 8px 8px 14px;transition:border-color .15s}
+  .composer-in:focus-within{border-color:var(--amber-line)}
+  textarea{flex:1;background:none;border:none;color:var(--text);font-family:var(--ui);font-size:15px;resize:none;
+    max-height:150px;line-height:1.5;padding:6px 0;outline:none}
+  textarea::placeholder{color:var(--faint)}
+  .send{flex:0 0 auto;width:38px;height:38px;border-radius:10px;border:none;background:var(--amber);color:#1a1608;
+    cursor:pointer;display:grid;place-items:center;transition:opacity .15s,transform .1s}
+  .send:hover{opacity:.9}.send:active{transform:scale(.94)}
+  .send:disabled{background:var(--border);color:var(--faint);cursor:not-allowed}
+  .hint{max-width:720px;margin:8px auto 0;font-family:var(--mono);font-size:10px;color:var(--faint);letter-spacing:.03em}
+
+  /* sources */
+  .src-empty{color:var(--faint);font-size:12.5px;padding:8px 6px;line-height:1.6}
+  .src{background:var(--card);border:1px solid var(--border-soft);border-radius:11px;padding:12px 13px;margin-bottom:11px;
+    scroll-margin-top:12px;transition:border-color .2s,box-shadow .2s,background .2s}
+  .src.lit{border-color:var(--amber-line);box-shadow:0 0 0 3px var(--amber-soft);background:var(--card-2)}
+  .src-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .src-n{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-soft);
+    width:22px;height:22px;border-radius:6px;display:grid;place-items:center;flex:0 0 auto}
+  .src-meta{min-width:0}
+  .src-doc{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .src-cap{font-size:12px;color:var(--text);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .src-body{font-family:var(--read);font-size:13px;line-height:1.55;color:var(--muted);max-height:126px;overflow:auto}
+  .src-body::-webkit-scrollbar{width:6px}.src-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:6px}
+  .src-body table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11px}
+  .src-body th,.src-body td{border:1px solid var(--border);padding:4px 7px;text-align:left;color:var(--text)}
+  .src-body th{color:var(--teal);font-weight:500;background:rgba(87,182,166,.06)}
+  .src-body svg{width:100%;height:auto;display:block;border-radius:6px;background:#15171f}
+  .match{height:3px;border-radius:3px;background:var(--border);margin-top:9px;overflow:hidden}
+  .match i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--amber));border-radius:3px}
+  .match-lbl{font-family:var(--mono);font-size:9px;color:var(--faint);letter-spacing:.08em;text-transform:uppercase;margin-top:5px;display:flex;justify-content:space-between}
+
+  /* mobile */
+  .mtoggle{display:none}
+  @media (max-width:1080px){
+    #app{grid-template-columns:1fr}
+    .rail.left{display:none}
+    .rail.right{position:fixed;top:0;right:0;bottom:0;width:min(340px,88vw);z-index:20;transform:translateX(100%);transition:transform .25s;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
+    .rail.right.open{transform:translateX(0)}
+    .mtoggle{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;color:var(--amber);
+      background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:8px;padding:5px 9px;cursor:pointer}
+    .scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:15}
+    .scrim.open{display:block}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div id="app">
+  <!-- LEFT: corpus -->
+  <aside class="rail left">
+    <div class="rail-head">
+      <div class="brand"><span class="dot"></span>Provenance<small>RAG · CITED</small></div>
+    </div>
+    <div class="rail-scroll">
+      <p class="eyebrow">Knowledge base</p>
+      <div id="corpus"></div>
+    </div>
+  </aside>
+
+  <!-- CENTER: chat -->
+  <main class="chat">
+    <div class="chat-top">
+      <div>
+        <h1>Ask the corpus</h1>
+        <div class="sub">answers grounded in retrieved chunks — every claim links to its source</div>
+      </div>
+      <div class="pipe">
+        <b>retrieve</b><span class="arw">→</span><b>read</b><span class="arw">→</span><b>cite</b>
+        <button class="mtoggle" onclick="toggleSrc()">Sources</button>
+      </div>
+    </div>
+
+    <div class="chat-scroll" id="scroll">
+      <div class="thread" id="thread">
+        <div class="empty" id="empty">
+          <h2>Answers you can <em>trace back.</em></h2>
+          <p>This is a multimodal RAG chat over a small built-in library of text, a table, and a figure. Ask something — it retrieves the relevant chunks, then answers with clickable citations that light up the exact source.</p>
+          <div class="chips" id="chips"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <div class="composer-in">
+        <textarea id="ta" rows="1" placeholder="Ask about the documents…"></textarea>
+        <button class="send" id="send" title="Send">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <div class="hint">enter to send · shift+enter for newline · retrieval runs locally, generation via claude</div>
+    </div>
+  </main>
+
+  <!-- RIGHT: sources -->
+  <aside class="rail right" id="srcRail">
+    <div class="rail-head"><p class="eyebrow" style="margin:0">Sources for last answer</p></div>
+    <div class="rail-scroll" id="sources">
+      <div class="src-empty">Retrieved chunks will appear here the moment you ask a question — ranked by match, numbered to match the citations in the answer.</div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" onclick="toggleSrc()"></div>
+</div>
+
+<script>
+/* ------------------------------------------------------------------ */
+/* 1. THE CORPUS — a tiny multimodal library (text + table + figure)  */
+/* ------------------------------------------------------------------ */
+const RECALL_SVG = `<svg viewBox="0 0 260 120" xmlns="http://www.w3.org/2000/svg">
+  <g font-family="JetBrains Mono, monospace" font-size="8" fill="#9297a8">
+    <line x1="34" y1="12" x2="34" y2="96" stroke="#2c303d"/>
+    <line x1="34" y1="96" x2="248" y2="96" stroke="#2c303d"/>
+    <text x="8" y="16">100</text><text x="12" y="98">0</text>
+    <rect x="52"  y="54" width="30" height="42" fill="#57b6a6"/><text x="52" y="110">naive</text>
+    <rect x="104" y="40" width="30" height="56" fill="#57b6a6"/><text x="100" y="110">local</text>
+    <rect x="156" y="34" width="30" height="62" fill="#7fa8d8"/><text x="152" y="110">global</text>
+    <rect x="208" y="20" width="30" height="76" fill="#f0b445"/><text x="204" y="110">hybrid</text>
+    <text x="52" y="50" fill="#e8e9f0">51</text><text x="104" y="36" fill="#e8e9f0">67</text>
+    <text x="156" y="30" fill="#e8e9f0">74</text><text x="208" y="16" fill="#1a1608" font-weight="700">89</text>
+  </g></svg>`;
+
+const CORPUS = [
+  { id:'c1', docId:'eval', doc:'eval_report.pdf', type:'text', page:1, cap:'Abstract',
+    text:'We evaluate four retrieval modes on a 1,200-question benchmark spanning text, tables, and figures. Hybrid retrieval — fusing dense vector similarity with knowledge-graph traversal — outperforms every single-strategy baseline on answer accuracy while keeping latency within interactive limits.' },
+  { id:'c2', docId:'eval', doc:'eval_report.pdf', type:'table', page:3, cap:'Table 1 — Accuracy & latency by mode',
+    table:{ head:['Mode','Accuracy','P95 latency'], rows:[['Naive','71.4%','96 ms'],['Local','83.0%','128 ms'],['Global','86.1%','171 ms'],['Hybrid','94.2%','142 ms']] },
+    text:'Table 1. Accuracy and P95 latency by retrieval mode. Naive 71.4% / 96ms. Local 83.0% / 128ms. Global 86.1% / 171ms. Hybrid 94.2% accuracy at 142ms P95 latency — the best accuracy, and lower latency than global.' },
+  { id:'c3', docId:'eval', doc:'eval_report.pdf', type:'figure', page:4, cap:'Figure 2 — Recall@10 by mode',
+    svg:RECALL_SVG,
+    text:'Figure 2. Recall@10 by retrieval mode (percentage of relevant chunks found in the top 10). Naive 51, Local 67, Global 74, Hybrid 89. Hybrid recovers 38 points more recall than naive, and 15 more than global.' },
+  { id:'c4', docId:'eval', doc:'eval_report.pdf', type:'text', page:6, cap:'Conclusion',
+    text:'Hybrid retrieval is the recommended default. Its recall advantage is largest on multi-hop questions and on queries whose answer lives in a table or figure rather than prose, where naive dense retrieval frequently misses the relevant chunk entirely.' },
+  { id:'a1', docId:'arch', doc:'architecture.md', type:'text', page:1, cap:'Pipeline stages',
+    text:'The pipeline has four stages: (1) parsing decomposes a document into text blocks, tables, figures, and equations; (2) analysis captions each non-text element with a vision or table model; (3) a knowledge graph links entities across modalities; (4) retrieval fuses vector search with graph traversal at query time.' },
+  { id:'a2', docId:'arch', doc:'architecture.md', type:'text', page:2, cap:'Cross-modal linking',
+    text:'Every extracted element becomes a graph node. A figure caption that names a metric is linked to the table row reporting that metric via a shared-entity edge, so a query about the metric can pull both the figure and the table together even when they sit on different pages.' },
+  { id:'f1', docId:'faq', doc:'faq.md', type:'text', page:1, cap:'Why citations?',
+    text:'Citations exist so a reader can verify an answer instead of trusting it. Each claim carries a bracketed marker pointing to the chunk it came from; if a claim has no marker, it is not supported by the retrieved context and should be treated with suspicion.' },
+  { id:'f2', docId:'faq', doc:'faq.md', type:'text', page:2, cap:'What if the answer is not in the corpus?',
+    text:'If none of the retrieved chunks contain the answer, the system says so plainly rather than guessing. Refusing to fabricate is preferred over a fluent but unsupported response.' },
+];
+const DOC_META = { eval:'eval_report.pdf', arch:'architecture.md', faq:'faq.md' };
+
+const SUGGESTED = [
+  'How does hybrid retrieval compare to naive on accuracy and latency?',
+  'What does Figure 2 show about recall?',
+  'When does hybrid help most, and why?',
+  'How does the pipeline link a figure to a table?',
+];
+
+/* ------------------------------------------------------------------ */
+/* 2. RETRIEVAL — runs locally: keyword overlap w/ caption boost      */
+/* ------------------------------------------------------------------ */
+const STOP = new Set('a an and are as at be by for from has have how in into is it its of on or that the their to was were what when which who why with does do this these those about across between within'.split(' '));
+function toks(s){return (s.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(w=>w.length>2&&!STOP.has(w));}
+function retrieve(query, k=4){
+  const q = toks(query); if(!q.length) return [];
+  const scored = CORPUS.map(ch=>{
+    const body = toks(ch.text), cap = toks(ch.cap);
+    let s=0;
+    for(const t of q){ for(const w of body) if(w===t) s+=1; for(const w of cap) if(w===t) s+=2.2; }
+    if(ch.type==='table'||ch.type==='figure') s*=1.05; // slight modality nudge for data queries
+    return {ch, s};
+  }).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,k);
+  const max = scored.length?scored[0].s:1;
+  return scored.map(x=>({...x.ch, score:x.s, rel:Math.max(.28, x.s/max)}));
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. STATE + RENDER                                                  */
+/* ------------------------------------------------------------------ */
+const history=[];            // {role, text} for the model (multi-turn)
+let lastSources=[];          // sources shown on the right
+let busy=false;
+
+const $=s=>document.querySelector(s);
+const thread=$('#thread'), scroll=$('#scroll'), ta=$('#ta'), sendBtn=$('#send');
+
+function renderCorpus(){
+  const byDoc={}; CORPUS.forEach(c=>(byDoc[c.docId]=byDoc[c.docId]||[]).push(c));
+  $('#corpus').innerHTML=Object.keys(byDoc).map(d=>{
+    const name=DOC_META[d], ext=name.split('.').pop(), base=name.slice(0,-(ext.length+1));
+    return `<div class="doc"><div class="doc-name">▸ ${base}<span class="ext">.${ext}</span></div>`+
+      byDoc[d].map(c=>`<div class="chunk"><span class="tag ${c.type}">${c.type}</span><span class="ttl">${c.cap}</span></div>`).join('')+`</div>`;
+  }).join('');
+}
+function renderChips(){
+  $('#chips').innerHTML=SUGGESTED.map(q=>`<button class="chip">${q}</button>`).join('');
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ta.value=b.textContent;ask();});
+}
+
+/* inline markup: **bold**, [n] pills, blank-line paragraphs, - lists */
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function inline(s){
+  return esc(s)
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\[(\d+)\]/g,(_,n)=>`<span class="cite" data-n="${n}" onclick="jump(${n})" onmouseenter="lite(${n},1)" onmouseleave="lite(${n},0)">[${n}]</span>`);
+}
+function toHtml(t){
+  const blocks=t.trim().split(/\n{2,}/); let out='';
+  for(const b of blocks){
+    const lines=b.split('\n');
+    if(lines.every(l=>/^\s*[-•]\s+/.test(l)))
+      out+='<ul>'+lines.map(l=>`<li>${inline(l.replace(/^\s*[-•]\s+/,''))}</li>`).join('')+'</ul>';
+    else out+=`<p>${inline(b.replace(/\n/g,' '))}</p>`;
+  }
+  return out;
+}
+function addMsg(role,html){
+  $('#empty')?.remove();
+  const el=document.createElement('div');
+  el.className='msg '+(role==='user'?'user':'bot');
+  el.innerHTML=`<div class="who"><span class="k"></span>${role==='user'?'You':'Provenance'}</div><div class="bubble">${html}</div>`;
+  thread.appendChild(el); scroll.scrollTop=scroll.scrollHeight; return el;
+}
+function renderSources(srcs){
+  lastSources=srcs;
+  const box=$('#sources');
+  if(!srcs.length){box.innerHTML='<div class="src-empty">No chunk in the library matched that question.</div>';return;}
+  box.innerHTML=srcs.map((c,i)=>{
+    let body;
+    if(c.type==='table'){body=`<table><thead><tr>${c.table.head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${c.table.rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;}
+    else if(c.type==='figure'){body=c.svg;}
+    else{body=esc(c.text);}
+    return `<div class="src" id="src-${i+1}">
+      <div class="src-head"><div class="src-n">${i+1}</div>
+        <div class="src-meta"><div class="src-cap">${c.cap}</div><div class="src-doc">${c.doc} · p.${c.page} · ${c.type}</div></div></div>
+      <div class="src-body">${body}</div>
+      <div class="match"><i style="width:${Math.round(c.rel*100)}%"></i></div>
+      <div class="match-lbl"><span>match</span><span>${(c.rel*100|0)}%</span></div>
+    </div>`;
+  }).join('');
+}
+function jump(n){
+  const el=$('#src-'+n); if(!el)return;
+  if(window.matchMedia('(max-width:1080px)').matches && !$('#srcRail').classList.contains('open')) toggleSrc();
+  document.querySelectorAll('.src').forEach(s=>s.classList.remove('lit'));
+  el.classList.add('lit'); el.scrollIntoView({behavior:'smooth',block:'center'});
+  setTimeout(()=>el.classList.remove('lit'),1600);
+}
+function lite(n,on){
+  const el=$('#src-'+n); if(el)el.classList.toggle('lit',!!on);
+  document.querySelectorAll(`.cite[data-n="${n}"]`).forEach(c=>c.classList.toggle('active',!!on));
+}
+function toggleSrc(){$('#srcRail').classList.toggle('open');$('#scrim').classList.toggle('open');}
+
+/* ------------------------------------------------------------------ */
+/* 4. THE RAG LOOP                                                    */
+/* ------------------------------------------------------------------ */
+async function ask(){
+  const q=ta.value.trim(); if(!q||busy)return;
+  busy=true; sendBtn.disabled=true; ta.value=''; ta.style.height='auto';
+  addMsg('user',esc(q)); history.push({role:'user',text:q});
+
+  // (a) retrieve locally, show sources immediately
+  const srcs=retrieve(q,4); renderSources(srcs);
+
+  // (b) build grounded prompt
+  const ctx=srcs.map((c,i)=>`[${i+1}] (source: ${c.doc}, p.${c.page}, ${c.type}) ${c.cap}\n${c.text}`).join('\n\n');
+  const system=`You answer questions strictly from the numbered CONTEXT chunks provided by a retrieval system.
+Rules:
+- Use ONLY the context. Do not add outside facts.
+- Cite every factual sentence with the bracketed number(s) of the chunk it came from, e.g. [1] or [2][3]. Place the marker at the end of the sentence.
+- If the context does not contain the answer, say so plainly and do not invent one.
+- Be concise (2-5 sentences or a short list). Use **bold** only for key figures. Plain text, no headings.
+CONTEXT:\n${ctx||'(no chunks matched)'}`;
+
+  const botEl=addMsg('bot',`<span class="thinking"><span class="d"></span><span class="d"></span><span class="d"></span></span>`);
+  const bubble=botEl.querySelector('.bubble');
+
+  try{
+    const msgs=history.slice(-8).map(m=>({role:m.role==='user'?'user':'assistant',content:m.text}));
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,system,messages:msgs})
+    });
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const data=await res.json();
+    const text=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim()||'(empty response)';
+    history.push({role:'assistant',text});
+    bubble.innerHTML=toHtml(text);
+    scroll.scrollTop=scroll.scrollHeight;
+  }catch(e){
+    bubble.innerHTML=`<div class="err">Couldn't reach the model (${esc(e.message)}). <button onclick="retry()">Retry</button></div>`;
+    history.pop(); // drop the unanswered user turn cleanly
+  }finally{ busy=false; sendBtn.disabled=false; ta.focus(); }
+}
+let _lastQ='';
+function retry(){ if(_lastQ){ta.value=_lastQ;ask();} }
+
+/* ------------------------------------------------------------------ */
+/* 5. WIRING                                                          */
+/* ------------------------------------------------------------------ */
+const _ask=ask; ask=function(){_lastQ=ta.value.trim()||_lastQ;return _ask();};
+sendBtn.onclick=ask;
+ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask();}});
+ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,150)+'px';});
+renderCorpus(); renderChips(); ta.focus();
+</script>
