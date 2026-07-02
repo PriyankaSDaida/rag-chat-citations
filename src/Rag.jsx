@@ -16,7 +16,7 @@ const RECALL_SVG = `<svg viewBox="0 0 260 120" xmlns="http://www.w3.org/2000/svg
 const CORPUS = [
   { id:'c1', docId:'eval', doc:'eval_report.pdf', type:'text', page:1, cap:'Abstract',
     text:'We evaluate four retrieval modes on a 1,200-question benchmark spanning text, tables, and figures. Hybrid retrieval — fusing dense vector similarity with knowledge-graph traversal — outperforms every single-strategy baseline on answer accuracy while keeping latency within interactive limits.' },
-  { id:'c2', docId:'eval', doc:'eval_report.pdf', type:'table', page:3, cap:'Table 1 — Accuracy & latency by mode',
+  { id:'c2', docId:'eval', doc:'eval_report.pdf', type:'table', page:3, cap:'Table 1 — Accuracy and latency by mode',
     table:{ head:['Mode','Accuracy','P95 latency'], rows:[['Naive','71.4%','96 ms'],['Local','83.0%','128 ms'],['Global','86.1%','171 ms'],['Hybrid','94.2%','142 ms']] },
     text:'Table 1. Accuracy and P95 latency by retrieval mode. Naive 71.4% / 96ms. Local 83.0% / 128ms. Global 86.1% / 171ms. Hybrid 94.2% accuracy at 142ms P95 latency — the best accuracy, and lower latency than global.' },
   { id:'c3', docId:'eval', doc:'eval_report.pdf', type:'figure', page:4, cap:'Figure 2 — Recall@10 by mode',
@@ -53,6 +53,18 @@ function retrieve(query,k=4){
 function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
 function inline(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\[(\d+)\]/g,(_,n)=>`<span class="cite" data-n="${n}">[${n}]</span>`);} 
 function toHtml(t){const blocks=t.trim().split(/\n{2,}/);let out='';for(const b of blocks){const lines=b.split('\n');if(lines.every(l=>/^\s*[-•]\s+/.test(l))) out+='<ul>'+lines.map(l=>`<li>${inline(l.replace(/^\s*[-•]\s+/,''))}</li>`).join('')+'</ul>'; else out+=`<p>${inline(b.replace(/\n/g,' '))}</p>`;}return out;}
+function renderTableHtml(table){
+  let html='<table><thead><tr>';
+  for(const h of table.head) html+='<th>'+h+'</th>';
+  html+='</tr></thead><tbody>';
+  for(const r of table.rows){
+    html+='<tr>';
+    for(const x of r) html+='<td>'+x+'</td>';
+    html+='</tr>';
+  }
+  html+='</tbody></table>';
+  return html;
+}
 
 export default function Rag(){
   const [query,setQuery]=useState('');
@@ -76,7 +88,7 @@ export default function Rag(){
     // mock model reply for now
     setTimeout(()=>{
       const text = srcs.length?`Answer grounded in sources ${srcs.map((s,i)=>`[${i+1}]`).join('')}`:'I could not find the answer in the corpus.';
-      setThread(t=>[...t,{role:'user',text:q},{role:'assistant',text}] );
+      setThread(t=>[...t,{role:'assistant',text}]);
     },700);
   }
 
@@ -111,7 +123,7 @@ export default function Rag(){
           {sources.length===0? <div className="src-empty">Retrieved chunks will appear here the moment you ask a question — ranked by match, numbered to match the citations in the answer.</div> : sources.map((c,i)=> (
             <div className={`src ${c.lit? 'lit':''}`} id={`src-${i+1}`} key={c.id}>
               <div className="src-head"><div className="src-n">{i+1}</div><div className="src-meta"><div className="src-cap">{c.cap}</div><div className="src-doc">{c.doc} · p.{c.page} · {c.type}</div></div></div>
-              <div className="src-body" dangerouslySetInnerHTML={{__html: c.type==='figure'? c.svg : (c.type==='table'? ('<table><thead><tr>'+c.table.head.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'+c.table.rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')+'</tbody></table>') : esc(c.text) }} />
+              <div className="src-body" dangerouslySetInnerHTML={{__html: c.type==='figure'? c.svg : (c.type==='table'? renderTableHtml(c.table) : esc(c.text)) }} />
               <div className="match"><i style={{width: Math.round(c.rel*100)+'%'}}></i></div>
               <div className="match-lbl"><span>match</span><span>{(c.rel*100|0)}%</span></div>
             </div>
