@@ -27,7 +27,7 @@
   <rect x="610" y="24" width="260" height="110" rx="10" class="box" fill="#15171f"/>
   <text x="620" y="48" class="title">Prompt Builder</text>
   <text x="620" y="70" class="label">Formats numbered CONTEXT</text>
-  <text x="620" y="88" class="label">Applies rules for grounding & citations</text>
+  <text x="620" y="88" class="label">Applies rules for grounding &amp; citations</text>
 
   <!-- Model -->
   <rect x="310" y="170" width="240" height="110" rx="10" class="box" fill="#15171f"/>
